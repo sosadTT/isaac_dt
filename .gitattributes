@@ -1,0 +1,7 @@
+*.sh text eol=lf
+*.py text eol=lf
+*.usda text eol=lf
+*.usdc binary
+*.png binary
+*.mp4 binary
+*.csv -text

@@ -1,0 +1,32 @@
+# Local simulation output. Keep the reference measurements and previews.
+/results/run-*/
+**/frames/
+*.log
+*.fifo
+*.sock
+*.tmp
+
+# Python and local tools
+__pycache__/
+*.py[cod]
+.venv/
+.ruff_cache/
+.pytest_cache/
+.vscode/
+.idea/
+.DS_Store
+
+# Local settings and credentials
+.env
+.env.*
+.Xauthority
+*.pem
+*.key
+
+# The converted USD geometry is sufficient to run the demo.
+*.[sS][tT][pP]
+*.[sS][tT][eE][pP]
+*.CATPart
+*.CATProduct
+*.bundle
+*.zip

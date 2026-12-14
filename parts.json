@@ -1,0 +1,582 @@
+{
+  "table_mm": [
+    1200.0000000032164,
+    1000.0000000000165,
+    922.9908321558858
+  ],
+  "guide_mm": 265.0000059608301,
+  "screw_mm": 301.00000000000017,
+  "bracket_shift_mm": 120.00008753399986,
+  "spindle_xyz_mm": [
+    0.0,
+    -0.0003473417370507548,
+    43.09993319710601
+  ],
+  "triangles": 956070,
+  "parts": [
+    {
+      "group": "Desktop",
+      "id": "01",
+      "name": "30X30X1140_Profile",
+      "triangles": 1684
+    },
+    {
+      "group": "Desktop",
+      "id": "02",
+      "name": "30X30X1140_Profile",
+      "triangles": 1684
+    },
+    {
+      "group": "Desktop",
+      "id": "03",
+      "name": "30X30X1140_Profile",
+      "triangles": 1684
+    },
+    {
+      "group": "Desktop",
+      "id": "04",
+      "name": "30X30X1140_Profile",
+      "triangles": 1684
+    },
+    {
+      "group": "Desktop",
+      "id": "05",
+      "name": "3030 3면 상부",
+      "triangles": 4192
+    },
+    {
+      "group": "Desktop",
+      "id": "06",
+      "name": "3030 3면 상부",
+      "triangles": 4192
+    },
+    {
+      "group": "Desktop",
+      "id": "07",
+      "name": "3030 3면 상부",
+      "triangles": 4192
+    },
+    {
+      "group": "Desktop",
+      "id": "08",
+      "name": "3030 3면 상부",
+      "triangles": 4192
+    },
+    {
+      "group": "Desktop",
+      "id": "09",
+      "name": "30X30X940_Profile",
+      "triangles": 1680
+    },
+    {
+      "group": "Desktop",
+      "id": "10",
+      "name": "30X30X940_Profile",
+      "triangles": 1680
+    },
+    {
+      "group": "Desktop",
+      "id": "11",
+      "name": "30X30X940_Profile",
+      "triangles": 1680
+    },
+    {
+      "group": "Desktop",
+      "id": "12",
+      "name": "30X30X778_Profile",
+      "triangles": 1680
+    },
+    {
+      "group": "Desktop",
+      "id": "13",
+      "name": "30X30X778_Profile",
+      "triangles": 1680
+    },
+    {
+      "group": "Desktop",
+      "id": "14",
+      "name": "30X30X778_Profile",
+      "triangles": 1680
+    },
+    {
+      "group": "Desktop",
+      "id": "15",
+      "name": "30X30X778_Profile",
+      "triangles": 1680
+    },
+    {
+      "group": "Desktop",
+      "id": "16",
+      "name": "3030 3면 하부",
+      "triangles": 3952
+    },
+    {
+      "group": "Desktop",
+      "id": "17",
+      "name": "3030 3면 하부",
+      "triangles": 3952
+    },
+    {
+      "group": "Desktop",
+      "id": "18",
+      "name": "3030 3면 하부",
+      "triangles": 3952
+    },
+    {
+      "group": "Desktop",
+      "id": "19",
+      "name": "3030 3면 하부",
+      "triangles": 3952
+    },
+    {
+      "group": "Desktop",
+      "id": "20",
+      "name": "30X30X940_Profile",
+      "triangles": 1680
+    },
+    {
+      "group": "Desktop",
+      "id": "21",
+      "name": "30X30X940_Profile",
+      "triangles": 1680
+    },
+    {
+      "group": "Desktop",
+      "id": "22",
+      "name": "YKA-60F",
+      "triangles": 84138
+    },
+    {
+      "group": "Desktop",
+      "id": "23",
+      "name": "YKA-60F",
+      "triangles": 84138
+    },
+    {
+      "group": "Desktop",
+      "id": "24",
+      "name": "YKA-60F",
+      "triangles": 84138
+    },
+    {
+      "group": "Desktop",
+      "id": "25",
+      "name": "YKA-60F",
+      "triangles": 84138
+    },
+    {
+      "group": "Desktop",
+      "id": "26",
+      "name": "30X120X930",
+      "triangles": 3904
+    },
+    {
+      "group": "Desktop",
+      "id": "27",
+      "name": "30X120X930",
+      "triangles": 3904
+    },
+    {
+      "group": "Desktop",
+      "id": "28",
+      "name": "30X120X930",
+      "triangles": 3904
+    },
+    {
+      "group": "Desktop",
+      "id": "29",
+      "name": "30X120X930",
+      "triangles": 3904
+    },
+    {
+      "group": "Desktop",
+      "id": "30",
+      "name": "30X120X930",
+      "triangles": 3904
+    },
+    {
+      "group": "Desktop",
+      "id": "31",
+      "name": "30X120X930",
+      "triangles": 3904
+    },
+    {
+      "group": "Desktop",
+      "id": "32",
+      "name": "30X120X930",
+      "triangles": 3904
+    },
+    {
+      "group": "Desktop",
+      "id": "33",
+      "name": "30X120X930",
+      "triangles": 3904
+    },
+    {
+      "group": "Desktop",
+      "id": "34",
+      "name": "30X120X930",
+      "triangles": 3904
+    },
+    {
+      "group": "Desktop",
+      "id": "35",
+      "name": "30X30X940_Profile",
+      "triangles": 1680
+    },
+    {
+      "group": "Carriage",
+      "id": "01",
+      "name": "Main Block",
+      "triangles": 3008
+    },
+    {
+      "group": "Carriage",
+      "id": "02",
+      "name": "Green End Cap",
+      "triangles": 1204
+    },
+    {
+      "group": "Carriage",
+      "id": "03",
+      "name": "Red End Cap",
+      "triangles": 1612
+    },
+    {
+      "group": "Carriage",
+      "id": "04",
+      "name": "Green End Cap",
+      "triangles": 1204
+    },
+    {
+      "group": "Carriage",
+      "id": "05",
+      "name": "Red End Cap",
+      "triangles": 1612
+    },
+    {
+      "group": "Carriage",
+      "id": "06",
+      "name": "Button M3x8",
+      "triangles": 2124
+    },
+    {
+      "group": "Carriage",
+      "id": "07",
+      "name": "Button M3x8",
+      "triangles": 2124
+    },
+    {
+      "group": "Carriage",
+      "id": "08",
+      "name": "Button M3x8",
+      "triangles": 2124
+    },
+    {
+      "group": "Carriage",
+      "id": "09",
+      "name": "Button M3x8",
+      "triangles": 2124
+    },
+    {
+      "group": "Fixed",
+      "id": "10",
+      "name": "Rail 400mm",
+      "triangles": 5444
+    },
+    {
+      "group": "Fixed",
+      "id": "11",
+      "name": "프로파일 v1",
+      "triangles": 932
+    },
+    {
+      "group": "Fixed",
+      "id": "12",
+      "name": "스크류 브라켓 v1",
+      "triangles": 1724
+    },
+    {
+      "group": "Fixed",
+      "id": "13",
+      "name": "베어링 v1",
+      "triangles": 1324
+    },
+    {
+      "group": "Fixed",
+      "id": "14",
+      "name": "너트 v1",
+      "triangles": 248
+    },
+    {
+      "group": "Fixed",
+      "id": "15",
+      "name": "M3x10 v1 v1",
+      "triangles": 18490
+    },
+    {
+      "group": "Fixed",
+      "id": "16",
+      "name": "너트 v1",
+      "triangles": 248
+    },
+    {
+      "group": "Fixed",
+      "id": "17",
+      "name": "M3x10 v1 v1",
+      "triangles": 18490
+    },
+    {
+      "group": "Fixed",
+      "id": "18",
+      "name": "너트 v1",
+      "triangles": 248
+    },
+    {
+      "group": "Fixed",
+      "id": "19",
+      "name": "M3x10 v1 v1",
+      "triangles": 18490
+    },
+    {
+      "group": "Fixed",
+      "id": "20",
+      "name": "너트 v1",
+      "triangles": 248
+    },
+    {
+      "group": "Fixed",
+      "id": "21",
+      "name": "M3x10 v1 v1",
+      "triangles": 18490
+    },
+    {
+      "group": "Fixed",
+      "id": "22",
+      "name": "M3x10 v1 v1",
+      "triangles": 18490
+    },
+    {
+      "group": "Fixed",
+      "id": "23",
+      "name": "너트 v1",
+      "triangles": 248
+    },
+    {
+      "group": "Fixed",
+      "id": "24",
+      "name": "너트 v1",
+      "triangles": 248
+    },
+    {
+      "group": "Fixed",
+      "id": "25",
+      "name": "M3x10 v1 v1",
+      "triangles": 18490
+    },
+    {
+      "group": "Fixed",
+      "id": "26",
+      "name": "M3x10 v1 v1",
+      "triangles": 18490
+    },
+    {
+      "group": "Fixed",
+      "id": "27",
+      "name": "너트 v1",
+      "triangles": 248
+    },
+    {
+      "group": "Fixed",
+      "id": "28",
+      "name": "너트 v1",
+      "triangles": 248
+    },
+    {
+      "group": "Fixed",
+      "id": "29",
+      "name": "M3x10 v1 v1",
+      "triangles": 18490
+    },
+    {
+      "group": "Fixed",
+      "id": "30",
+      "name": "M3x10 v1 v1",
+      "triangles": 18490
+    },
+    {
+      "group": "Fixed",
+      "id": "31",
+      "name": "너트 v1",
+      "triangles": 248
+    },
+    {
+      "group": "Fixed",
+      "id": "32",
+      "name": "너트 v1",
+      "triangles": 248
+    },
+    {
+      "group": "Fixed",
+      "id": "33",
+      "name": "M3x10 v1 v1",
+      "triangles": 18490
+    },
+    {
+      "group": "Fixed",
+      "id": "34",
+      "name": "M3x10 v1 v1",
+      "triangles": 18490
+    },
+    {
+      "group": "Fixed",
+      "id": "35",
+      "name": "너트 v1",
+      "triangles": 248
+    },
+    {
+      "group": "Fixed",
+      "id": "36",
+      "name": "M3x10 v1 v1",
+      "triangles": 18490
+    },
+    {
+      "group": "Fixed",
+      "id": "37",
+      "name": "너트 v1",
+      "triangles": 248
+    },
+    {
+      "group": "Fixed",
+      "id": "38",
+      "name": "너트 v1",
+      "triangles": 248
+    },
+    {
+      "group": "Fixed",
+      "id": "39",
+      "name": "M3x10 v1 v1",
+      "triangles": 18490
+    },
+    {
+      "group": "Fixed",
+      "id": "40",
+      "name": "M3x10 v1 v1",
+      "triangles": 18490
+    },
+    {
+      "group": "Fixed",
+      "id": "41",
+      "name": "너트 v1",
+      "triangles": 248
+    },
+    {
+      "group": "Fixed",
+      "id": "42",
+      "name": "끝단브라켓2 v1",
+      "triangles": 1700
+    },
+    {
+      "group": "Fixed",
+      "id": "43",
+      "name": "끝단브라켓 1 v1",
+      "triangles": 4420
+    },
+    {
+      "group": "Fixed",
+      "id": "44",
+      "name": "베어링 v1",
+      "triangles": 1324
+    },
+    {
+      "group": "Fixed",
+      "id": "45",
+      "name": "M5x16 v1 v1",
+      "triangles": 20928
+    },
+    {
+      "group": "Fixed",
+      "id": "46",
+      "name": "M5x16 v1 v1",
+      "triangles": 20928
+    },
+    {
+      "group": "Fixed",
+      "id": "47",
+      "name": "M5x16 v1 v1",
+      "triangles": 20928
+    },
+    {
+      "group": "Fixed",
+      "id": "48",
+      "name": "M5x16 v1 v1",
+      "triangles": 20928
+    },
+    {
+      "group": "Cover",
+      "id": "49",
+      "name": "커버 v1",
+      "triangles": 500
+    },
+    {
+      "group": "Carriage",
+      "id": "50",
+      "name": "스크류 브라켓2 v1",
+      "triangles": 3936
+    },
+    {
+      "group": "Carriage",
+      "id": "51",
+      "name": "M4x5 v1 v1",
+      "triangles": 5140
+    },
+    {
+      "group": "Carriage",
+      "id": "52",
+      "name": "M4x5 v1 v1",
+      "triangles": 5140
+    },
+    {
+      "group": "Screw",
+      "id": "53",
+      "name": "볼스크류 v1",
+      "triangles": 4410
+    },
+    {
+      "group": "Screw",
+      "id": "54_01",
+      "name": "M3x12 v2 v1",
+      "triangles": 20974
+    },
+    {
+      "group": "Screw",
+      "id": "54_02",
+      "name": "M3x12 v2 v1",
+      "triangles": 20974
+    },
+    {
+      "group": "Screw",
+      "id": "54_03",
+      "name": "커플링 v1",
+      "triangles": 2072
+    },
+    {
+      "group": "Cover",
+      "id": "55",
+      "name": "M3x6 v1 v1",
+      "triangles": 13892
+    },
+    {
+      "group": "Cover",
+      "id": "56",
+      "name": "M3x6 v1 v1",
+      "triangles": 13892
+    },
+    {
+      "group": "Fixed",
+      "id": "57",
+      "name": "NEMA23 Stepper v1",
+      "triangles": 57292
+    }
+  ]
+}

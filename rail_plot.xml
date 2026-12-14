@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<root version="3.0">
+  <tabbed_widget name="Main Window" parent="main_window">
+    <Tab tab_name="Linear rail" containers="1">
+      <Container>
+        <DockSplitter orientation="-" count="3" sizes="0.44;0.28;0.28">
+          <DockArea name="Position (mm)">
+            <plot mode="TimeSeries" line_width="2.0">
+              <curve name="/rail/command_mm/data" color="#e47c23"/>
+              <curve name="/rail/position_mm/data" color="#1679cf"/>
+            </plot>
+          </DockArea>
+          <DockArea name="Velocity (mm/s)">
+            <plot mode="TimeSeries" line_width="1.8">
+              <curve name="/rail/velocity_mm_s/data" color="#008f79"/>
+            </plot>
+          </DockArea>
+          <DockArea name="Tracking error (mm)">
+            <plot mode="TimeSeries" line_width="1.8">
+              <curve name="/rail/error_mm/data" color="#ab56bc"/>
+            </plot>
+          </DockArea>
+        </DockSplitter>
+      </Container>
+    </Tab>
+    <Tab tab_name="Acceleration and screw" containers="1">
+      <Container>
+        <DockSplitter orientation="-" count="3" sizes="0.34;0.33;0.33">
+          <DockArea name="Acceleration (mm/s²)">
+            <plot mode="TimeSeries" line_width="1.8">
+              <curve name="/rail/acceleration_mm_s2/data" color="#1679cf"/>
+            </plot>
+          </DockArea>
+          <DockArea name="Derived screw speed (rpm)">
+            <plot mode="TimeSeries" line_width="1.8">
+              <curve name="/rail/screw_rpm_derived/data" color="#dc6c2d"/>
+            </plot>
+          </DockArea>
+          <DockArea name="Derived screw angle (deg)">
+            <plot mode="TimeSeries" line_width="1.8">
+              <curve name="/rail/screw_deg_derived/data" color="#008f79"/>
+            </plot>
+          </DockArea>
+        </DockSplitter>
+      </Container>
+    </Tab>
+    <currentTabIndex index="0"/>
+  </tabbed_widget>
+  <Plugins>
+    <plugin ID="ROS2 Topic Subscriber">
+      <use_header_stamp value="false"/>
+      <discard_large_arrays value="true"/>
+      <max_array_size value="100"/>
+      <selected_topics value="/rail/command_mm;/rail/position_mm;/rail/velocity_mm_s;/rail/error_mm;/rail/acceleration_mm_s2;/rail/screw_rpm_derived;/rail/screw_deg_derived"/>
+    </plugin>
+  </Plugins>
+  <previouslyLoaded_Streamer name="ROS2 Topic Subscriber"/>
+</root>

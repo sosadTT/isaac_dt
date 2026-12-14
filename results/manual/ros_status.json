@@ -1,0 +1,26 @@
+{
+  "samples": 1260,
+  "last": {
+    "t_s": 10.491666666666667,
+    "command_mm": 0.0,
+    "x_mm": 4.569340461557658e-06,
+    "y_mm": 0.0,
+    "z_deviation_mm": 2.4089813223326928e-05,
+    "tilt_deg": 0.0,
+    "screw_deg_derived": 0.0003289925132321514,
+    "velocity_mm_s": -2.1832642360664067e-05,
+    "acceleration_mm_s2": 0.0,
+    "error_mm": -4.569340461557658e-06,
+    "screw_rpm_derived": -0.0002619917083279688
+  },
+  "subscribers": {
+    "command_mm": 1,
+    "velocity_mm_s": 1,
+    "acceleration_mm_s2": 1,
+    "error_mm": 1,
+    "screw_rpm_derived": 1,
+    "screw_deg_derived": 1,
+    "t_s": 0,
+    "position_mm": 1
+  }
+}

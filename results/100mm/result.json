@@ -1,0 +1,18 @@
+{
+  "passed": true,
+  "distinct_previews": true,
+  "samples": 625,
+  "physics_hz": 120,
+  "commanded_travel_mm": 100.0,
+  "assumed_lead_mm_per_rev": 10.0,
+  "start_mid_return_mm": [
+    -50.00000074505806,
+    49.99999701976776,
+    -49.99999701976776
+  ],
+  "max_settled_error_mm": 2.9802322387695312e-06,
+  "peak_tracking_error_mm": 0.8556653882013043,
+  "max_yz_deviation_mm": 2.4089813223326928e-05,
+  "max_rotation_deg": 0.0,
+  "measured_outward_travel_mm": 99.99999776482582
+}
