@@ -2,7 +2,7 @@
 
 30×30 알루미늄 프로파일 작업대 위에서 파란 캐리지를 X축으로 이동하는 시뮬레이션입니다. Isaac Sim의 기본 **Property** 창에서 위치를 지정하고, ROS 2와 PlotJuggler로 위치·속도·추종 오차를 확인할 수 있습니다. 실장비에 명령을 보내지 않습니다.
 
-[실행 준비](#실행-준비) · [위치 입력](#위치-입력) · [속도 조절](#속도-조절) · [자동 왕복](#자동-왕복) · [실시간 그래프](#실시간-그래프) · [문제 해결](#문제-해결) · [시험 기록](#시험-기록)
+[설치와 의존성](#실행-준비) · [이미지 설치](#isaac-sim-이미지-설치) · [첫 실행](#첫-실행) · [위치 입력](#위치-입력) · [속도 조절](#속도-조절) · [자동 왕복](#자동-왕복) · [실시간 그래프](#실시간-그래프) · [문제 해결](#문제-해결) · [시험 기록](#시험-기록)
 
 ## 빠른 시작
 
@@ -146,55 +146,252 @@ ros2 topic echo /rail/joint_states --once
 
 ## 실행 준비
 
-이미 `~/isaac_dt` 폴더가 있다면 복제 단계는 건너뛰세요. 처음 내려받을 때는 GitHub CLI에서 저장소 접근 권한이 있는 계정으로 로그인한 뒤 다음을 실행합니다.
+**Ubuntu 22.04 LTS x86_64와 Bash**를 기준으로 설명합니다. 새 PC에서는 아래 순서로 진행하고, 이미 확인한 단계는 건너뛰세요. GitHub에서 내려받는 파일에는 레일 코드와 변환된 USD 모델이 들어 있습니다. **Isaac Sim 이미지는 별도로 받습니다.**
+
+[호스트 준비](#호스트-준비) → [Docker와 GPU 연결](#docker와-gpu-연결) → [이미지 설치](#isaac-sim-이미지-설치) → [컨테이너 생성](#컨테이너-생성) → [첫 실행](#첫-실행) → [그래프 설치](#그래프-설치)
+
+### 의존성
+
+| 사용할 기능 | 설치 위치 | 필요한 항목 |
+| --- | --- | --- |
+| 수동 이동, 자동 왕복, 창 없는 시험 | 호스트 | NVIDIA RTX GPU와 드라이버, Docker Engine, NVIDIA Container Toolkit, Bash, Python 3 |
+| Isaac Sim 화면 | 호스트 | X11에 연결된 데스크톱 세션, `DISPLAY`와 X 인증 파일 |
+| 시뮬레이션 엔진 | Docker 이미지 | `nvcr.io/nvidia/isaac-sim:4.5.0`에 내장된 Python, Isaac Sim, PhysX, OpenUSD |
+| `--ros` | 호스트 | ROS 2 Humble, `rclpy`, `sensor_msgs`, `std_msgs` |
+| `--plot` | 호스트 | 위 ROS 2 환경, PlotJuggler, ROS 2 플러그인, Qt 5 |
+| 녹화 프레임을 MP4로 변환 | 호스트 | FFmpeg |
+| 원본 STEP 재변환 | 별도 Python 3.10 가상환경 | [CAD 변환 의존성](#cad를-다시-변환할-때) |
+
+기본 실행에는 호스트의 CUDA Toolkit, Isaac Sim Python 패키지, ROS 2, 원본 STEP이 필요 없습니다. [rail.sh](rail.sh)는 컨테이너의 `/isaac-sim/python.sh`로 [run.py](run.py)를 실행합니다.
+
+검증한 PC는 Ubuntu 22.04.5, RTX 4080 SUPER, 드라이버 580.196.07, Docker Engine 29.10.2, NVIDIA Container Toolkit 1.20.2 환경입니다. 아래 설치 명령은 호스트 패키지의 버전을 고정하지 않습니다.
+
+### 호스트 준비
+
+1. 기본 도구를 설치하고 GPU가 보이는지 확인합니다.
 
 ```bash
+sudo apt-get update
+sudo apt-get install python3 ca-certificates curl gnupg software-properties-common
+sudo add-apt-repository -y universe
+sudo apt-get install git gh
+nvidia-smi
+```
+
+`nvidia-smi`에 GPU와 드라이버 버전이 나오면 드라이버 설치는 건너뜁니다. 드라이버가 없는 새 Ubuntu PC에서는 [Ubuntu 드라이버 설치 안내](https://documentation.ubuntu.com/server/how-to/graphics/install-nvidia-drivers/)에 따라 `sudo apt-get install ubuntu-drivers-common`과 `sudo ubuntu-drivers install`을 실행하고 재부팅한 뒤 다시 확인합니다.
+
+2. 프로젝트를 처음 내려받을 때만 실행합니다. 비공개 저장소에 접근할 수 있는 GitHub 계정이 필요합니다. 이미 로그인했다면 `gh auth login`은 생략합니다.
+
+```bash
+gh auth login
 gh repo clone sosadTT/isaac_dt ~/isaac_dt
 cd ~/isaac_dt
 ./rail.sh --help
 ```
 
-`--help`는 실행 옵션만 표시합니다. 시뮬레이션은 Linux 그래픽 데스크톱과 NVIDIA GPU, GPU를 사용할 수 있는 Docker 환경에서 실행합니다. [rail.sh](rail.sh)는 다음 조건을 확인합니다.
+`--help`는 실행 옵션만 표시합니다. 이미 프로젝트가 있으면 `cd ~/isaac_dt`에서 시작하세요.
 
-- 로컬에 `nvcr.io/nvidia/isaac-sim:4.5.0` 이미지가 있어야 합니다. 이 스크립트는 이미지를 자동으로 내려받지 않습니다.
-- 호스트에 `isaac-sim-4.5`라는 컨테이너가 있고 기존 사용권 동의 설정이 있어야 합니다. 이 컨테이너는 중지된 상태여도 됩니다.
-- GUI에는 X11 화면 연결이 필요합니다. 화면이 없는 터미널에서는 `./rail.sh --test --manual --no-preview`로 시험합니다.
+### Docker와 GPU 연결
 
-```bash
-nvidia-smi
-docker image inspect nvcr.io/nvidia/isaac-sim:4.5.0 --format '{{.Id}}'
-docker inspect isaac-sim-4.5 --format '{{.Name}} {{.State.Status}}'
-```
+먼저 일반 사용자 터미널에서 `docker version`을 실행하세요. Client와 Server가 모두 나오면 Docker 설치를 건너뜁니다. GPU 연결까지 구성했다면 [이미지 설치](#isaac-sim-이미지-설치)로 이동합니다.
 
 <details>
-<summary>새 PC에 이미지와 기존 컨테이너가 모두 없는 경우</summary>
+<summary>Docker Engine이 없는 새 Ubuntu 22.04 PC</summary>
 
-[NVIDIA 컨테이너 설치 안내](https://docs.isaacsim.omniverse.nvidia.com/latest/installation/install_container.html)에서 GPU 드라이버와 NVIDIA Container Toolkit 준비 방법을 확인하세요. 이 프로젝트에서는 이미지 버전을 **4.5.0**으로 맞춥니다.
+[Docker 공식 Ubuntu 설치 안내](https://docs.docker.com/engine/install/ubuntu/)에 따라 패키지 저장소를 등록합니다. 기존 Docker나 containerd가 있는 PC에서는 기존 설치 방식과 충돌 여부를 먼저 확인하세요.
+
+```bash
+sudo install -m 0755 -d /etc/apt/keyrings
+sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+sudo chmod a+r /etc/apt/keyrings/docker.asc
+sudo tee /etc/apt/sources.list.d/docker.sources >/dev/null <<'EOF'
+Types: deb
+URIs: https://download.docker.com/linux/ubuntu
+Suites: jammy
+Components: stable
+Architectures: amd64
+Signed-By: /etc/apt/keyrings/docker.asc
+EOF
+sudo apt-get update
+sudo apt-get install docker-ce docker-ce-cli containerd.io
+sudo systemctl enable --now docker
+```
+
+`rail.sh`는 현재 로그인한 계정으로 Docker를 호출합니다. `docker ps`가 권한 오류로 실패한다면 관리자가 허용한 계정에 한해 `sudo usermod -aG docker "$USER"`를 실행하고 로그아웃 후 다시 로그인합니다. [Docker 그룹은 호스트의 root 수준 권한을 부여합니다.](https://docs.docker.com/engine/install/linux-postinstall/)
+
+</details>
+
+<details>
+<summary>NVIDIA Container Toolkit이 없거나 Docker에서 GPU를 찾지 못하는 경우</summary>
+
+아래는 시스템 Docker 서비스 기준입니다. [NVIDIA 설치 안내](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html)에 따라 새 PC에 저장소와 패키지를 설치합니다. 이미 설치돼 있다면 `nvidia-ctk --version`으로 확인하고 필요한 설정 단계만 수행하세요.
+
+```bash
+curl -fsSL https://nvidia.github.io/libnvidia-container/gpgkey |
+  sudo gpg --dearmor -o /usr/share/keyrings/nvidia-container-toolkit-keyring.gpg
+curl -fsSL https://nvidia.github.io/libnvidia-container/stable/deb/nvidia-container-toolkit.list |
+  sed 's#deb https://#deb [signed-by=/usr/share/keyrings/nvidia-container-toolkit-keyring.gpg] https://#g' |
+  sudo tee /etc/apt/sources.list.d/nvidia-container-toolkit.list >/dev/null
+sudo apt-get update
+sudo apt-get install nvidia-container-toolkit
+```
+
+다음 단계는 Docker 데몬 설정을 변경합니다. 서비스 재시작 시 다른 컨테이너가 중단될 수 있으므로 `docker ps`로 실행 중인 작업을 확인하고 재시작 가능한 시점에 진행하세요.
+
+```bash
+sudo nvidia-ctk runtime configure --runtime=docker
+sudo systemctl restart docker
+docker version
+```
+
+</details>
+
+### Isaac Sim 이미지 설치
+
+[NGC의 Isaac Sim 4.5.0](https://catalog.ngc.nvidia.com/orgs/nvidia/-/containers/isaac-sim/4.5.0)을 사용합니다. 이 PC에서 확인한 이미지 크기는 약 22.6 GB입니다. Docker 저장소에 이미지와 셰이더 캐시를 위한 여유 공간을 확보하세요. 아래 **A 또는 B 중 하나**를 선택합니다.
+
+**A. 인터넷에서 직접 받기**
 
 ```bash
 docker pull nvcr.io/nvidia/isaac-sim:4.5.0
 ```
 
-아래 명령의 `ACCEPT_EULA=Y`는 NVIDIA 사용권 계약에 동의한다는 표시입니다. 계약을 검토하고 동의한 경우에만 실행하세요. `isaac-sim-4.5`가 이미 있다면 이 단계는 생략하세요.
+인증이 필요한 경우에만 `docker login nvcr.io --username '$oauthtoken'`을 실행하고 암호 입력란에 NGC API 키를 입력한 뒤 다시 받습니다. [NGC 인증 안내](https://docs.nvidia.com/ngc/latest/ngc-catalog-user-guide.html)를 참고하세요. GitHub 로그인과 NGC 로그인은 별개입니다. 키를 명령줄이나 저장소에 기록하지 마세요.
+
+**B. 기존 PC의 Docker 이미지 파일로 설치하기**
+
+이미 `docker image save`로 만든 파일을 받았다면 새 PC의 불러오기 단계부터 진행합니다. 이 방법은 Isaac Sim 이미지만 옮깁니다. Git 저장소와 호스트 의존성은 따로 준비하세요.
+
+기존 PC에서 [이미지를 저장](https://docs.docker.com/reference/cli/docker/image/save/)하고 두 파일을 새 PC의 홈 디렉터리로 복사합니다. 같은 이름의 백업이 있다면 새 파일명을 사용하세요.
+
+```bash
+cd ~
+docker image save -o isaac-sim-4.5.0.tar nvcr.io/nvidia/isaac-sim:4.5.0
+sha256sum isaac-sim-4.5.0.tar > isaac-sim-4.5.0.tar.sha256
+```
+
+새 PC에서 체크섬이 일치하면 [이미지를 불러옵니다](https://docs.docker.com/reference/cli/docker/image/load/). `docker export`로 내보낸 파일이나 프로젝트 ZIP에는 이 명령을 사용할 수 없습니다.
+
+```bash
+cd ~
+sha256sum -c isaac-sim-4.5.0.tar.sha256 && docker image load -i isaac-sim-4.5.0.tar
+```
+
+두 방법 모두 설치 후 아래 명령에서 `linux/amd64`와 이미지 ID가 나오는지 확인하세요. [rail.sh](rail.sh)는 `--pull=never`를 사용하므로 실행 시 이미지를 자동으로 내려받지 않습니다.
+
+```bash
+docker image inspect nvcr.io/nvidia/isaac-sim:4.5.0 --format '{{.Os}}/{{.Architecture}} {{.Id}}'
+```
+
+### 컨테이너 생성
+
+이 프로젝트는 같은 이미지로 두 종류의 컨테이너를 사용합니다.
+
+| 이름 | 용도 | 직접 할 일 |
+| --- | --- | --- |
+| `isaac-sim-4.5` | 사용권 동의 설정을 읽는 기준 컨테이너 | 처음 한 번만 생성합니다. 중지된 상태여도 됩니다. |
+| `ahn-isaac-dt-rail` | 실제 시뮬레이션 | `./rail.sh`가 실행할 때 생성하고 종료 시 정리합니다. |
+
+먼저 `docker container inspect isaac-sim-4.5 --format '{{.Name}} {{.State.Status}}'`로 기존 컨테이너를 확인합니다. **없을 때만** 아래 명령을 실행하세요. `ACCEPT_EULA=Y`는 [NVIDIA 사용권 계약](https://docs.omniverse.nvidia.com/platform/latest/common/NVIDIA_Omniverse_License_Agreement.html)에 동의한다는 표시입니다. 계약을 검토하고 동의한 경우에만 생성합니다. [NVIDIA 컨테이너 설정 안내](https://docs.isaacsim.omniverse.nvidia.com/latest/installation/install_container.html)
 
 ```bash
 docker create --name isaac-sim-4.5 --env ACCEPT_EULA=Y nvcr.io/nvidia/isaac-sim:4.5.0
 ```
 
-`rail.sh`는 이 컨테이너에서 설정만 읽으므로 따로 시작하지 않아도 됩니다.
+[`docker create`](https://docs.docker.com/reference/cli/docker/container/create/)는 컨테이너만 생성합니다. 따로 `docker start`를 실행할 필요가 없습니다. 이미지 파일을 불러온 경우에도 이 이름의 컨테이너를 별도로 준비해야 합니다.
+
+다음 두 명령으로 **`EULA_OK`** 표시와 컨테이너 안의 **GPU 이름·드라이버 버전**을 확인하세요. 두 번째 명령은 네트워크 없이 GPU 정보만 조회하고 종료됩니다.
+
+```bash
+docker inspect --type container --format '{{.Name}} {{.Config.Image}} {{range .Config.Env}}{{if eq . "ACCEPT_EULA=Y"}}EULA_OK{{end}}{{end}}' isaac-sim-4.5
+docker run --rm --network none --pull=never --gpus all --entrypoint nvidia-smi nvcr.io/nvidia/isaac-sim:4.5.0 --query-gpu=name,driver_version --format=csv
+```
+
+### 첫 실행
+
+먼저 창 없이 기본 수동 시험을 실행합니다. **GPU는 이 시험에도 필요합니다.** 터미널에 `"passed": true`가 나오고 종료되면 설치한 환경에서 아홉 가지 입력 시험을 통과한 것입니다.
+
+```bash
+cd ~/isaac_dt
+./rail.sh --test --manual --no-preview
+```
+
+이어서 데스크톱에 로그인한 계정의 터미널에서 실행합니다. `DISPLAY`에 화면 번호가 표시되어야 하며 인증 파일은 `XAUTHORITY` 또는 `~/.Xauthority`에서 읽습니다.
+
+```bash
+cd ~/isaac_dt
+echo "$DISPLAY"
+./rail.sh
+```
+
+[빠른 시작](#빠른-시작)에 따라 `0.06`을 입력해 이동을 확인합니다. 컨테이너는 외부 네트워크를 사용하지 않으며 프로젝트를 `/dt`에 읽기 전용으로, 실행 결과 폴더를 `/output`에 쓰기 가능하게 연결합니다. 캐시는 `ahn-rail-45-kit`, `ahn-rail-45-user-cache`, `ahn-rail-45-nv` Docker 볼륨에 남습니다.
+
+### 그래프 설치
+
+수동 이동과 자동 왕복만 사용한다면 이 단계는 생략하세요. ROS 2와 PlotJuggler는 **호스트**에 설치합니다. [ros_env.sh](ros_env.sh)는 `/opt/ros/humble/setup.bash`를 읽습니다.
+
+<details>
+<summary>Ubuntu 22.04에 ROS 2 Humble이 없는 경우</summary>
+
+아래는 [ROS 공식 저장소 등록 패키지 1.3.0](https://github.com/ros-infrastructure/ros-apt-source/releases/tag/1.3.0)의 Jammy용 파일을 사용합니다. 시스템에 ROS 2 apt 저장소가 이미 등록돼 있다면 첫 번째 코드 블록을 생략하세요. 터미널에서 `locale charmap`이 `UTF-8`인지 확인합니다.
+
+```bash
+(
+  set -e
+  cd "$(mktemp -d)"
+  curl -fL -o ros2-apt-source.deb https://github.com/ros-infrastructure/ros-apt-source/releases/download/1.3.0/ros2-apt-source_1.3.0.jammy_all.deb
+  echo '110b9a462d55252decb8b7c816f61c2ba0d9890ce5fb93ac504e97cae5860d76  ros2-apt-source.deb' | sha256sum -c -
+  sudo dpkg -i ros2-apt-source.deb
+)
+```
+
+체크섬 검증과 저장소 등록이 성공한 뒤 [Humble 기본 패키지](https://docs.ros.org/en/humble/Installation/Ubuntu-Install-Debs.html)와 메시지 의존성을 설치합니다.
+
+```bash
+sudo apt-get update
+sudo apt-get install ros-humble-ros-base ros-humble-ros2topic ros-humble-rclpy ros-humble-std-msgs ros-humble-sensor-msgs
+```
 
 </details>
 
-매번 별도의 시뮬레이션 컨테이너를 시작하며 종료 시 자동 정리합니다. 컨테이너의 외부 네트워크는 차단하고 프로젝트는 읽기 전용으로, 실행 결과 폴더만 쓰기 가능하게 마운트합니다. 캐시는 Docker 볼륨 `ahn-rail-45-kit`, `ahn-rail-45-user-cache`, `ahn-rail-45-nv`에 보관합니다.
+토픽 발행만 필요하면 다음 확인 후 `./rail.sh --ros`로 실행합니다.
 
-`--ros`와 `--plot`은 호스트의 ROS 2 Humble을 사용합니다. `--plot`은 PlotJuggler와 ROS 2 플러그인도 필요합니다. Ubuntu 22.04 x86_64에서 ROS 2 Humble과 ROS apt 저장소가 준비돼 있다면 `./tools/install_plot.sh`로 PlotJuggler와 Qt를 `~/.local/share/isaac-dt/plotjuggler`에 설치할 수 있습니다. [plot.sh](plot.sh)는 전용 설정을 사용하며 온라인 버전 확인과 통계 전송을 차단하도록 설정했습니다.
+```bash
+cd ~/isaac_dt
+source ./ros_env.sh
+/usr/bin/python3 -c 'import rclpy; from sensor_msgs.msg import JointState; from std_msgs.msg import Float64; print("ROS 2 OK")'
+```
 
-저장소에는 실행용 `rail.usda`, `cad.usdc`와 대표 시험 결과가 들어 있습니다. 원본 STEP, Docker 이미지, 개별 실행 로그는 포함하지 않습니다. 조립 구조만 살펴보려면 두 USD 파일을 같은 폴더에 두고 Isaac Sim에서 `rail.usda`를 여세요.
+그래프를 보려면 다음 중 한 가지 방법으로 설치합니다.
+
+| 설치 방식 | 호스트에서 실행할 명령 |
+| --- | --- |
+| 시스템 패키지로 설치하고 관련 의존성까지 자동 해결 | `sudo apt-get install ros-humble-plotjuggler ros-humble-plotjuggler-ros` |
+| 검증 PC와 같이 사용자 폴더에 설치 | `cd ~/isaac_dt && ./tools/install_plot.sh` |
+
+[사용자 설치 스크립트](tools/install_plot.sh)는 Ubuntu 22.04 x86_64에서 필요한 Qt와 PlotJuggler 패키지를 `~/.local/share/isaac-dt/plotjuggler`에 풉니다. [plot.sh](plot.sh)는 이 위치를 먼저 확인하고 없으면 `/opt/ros/humble`을 사용합니다. 검증 PC의 버전은 PlotJuggler 3.17.2와 ROS 플러그인 2.3.1입니다. 전용 설정으로 실행하며 온라인 버전 확인과 통계 전송을 차단하도록 설정했습니다.
+
+기존 Isaac Sim 창을 닫은 후 아래 명령으로 실행하고 [실시간 그래프](#실시간-그래프)에서 토픽을 선택하세요.
+
+```bash
+cd ~/isaac_dt
+QT_QPA_PLATFORM=offscreen ./plot.sh --version
+./rail.sh --plot
+```
+
+### 녹화 도구 설치
+
+`--test --record`로 저장한 프레임을 [tools/preview.sh](tools/preview.sh)로 MP4로 만들 때만 `sudo apt-get install ffmpeg`를 실행합니다. 이미 저장소에 있는 [왕복 영상](rail_motion.mp4)은 바로 재생할 수 있습니다.
 
 ## 문제 해결
 
 | 증상 | 확인할 내용 |
 | --- | --- |
+| `permission denied`로 Docker 연결 실패 | 일반 사용자로 `docker ps`를 실행할 수 있는지 확인하세요. [Docker 설정](#docker와-gpu-연결)을 참고하세요. |
+| `could not select device driver` 또는 GPU 조회 실패 | 호스트에서 `nvidia-smi`를 실행한 뒤 NVIDIA Container Toolkit 설정과 [컨테이너 GPU 확인](#컨테이너-생성)을 순서대로 점검하세요. |
+| `No such image` 또는 `pull access denied` | [이미지 설치](#isaac-sim-이미지-설치)에서 NGC 인증과 정확한 `4.5.0` 태그를 확인하세요. |
+| `No such object: isaac-sim-4.5` 또는 `EULA_OK`가 표시되지 않음 | [컨테이너 생성](#컨테이너-생성)에서 이름과 동의 설정을 확인하세요. 같은 이름의 컨테이너에 작업물이 있다면 삭제하지 말고 먼저 소유자와 설정을 확인하세요. |
+| `/opt/ros/humble/setup.bash`를 찾지 못함 | [ROS 2 설치](#그래프-설치)를 완료하거나 그래프가 필요 없다면 `./rail.sh`로 실행하세요. |
 | 처음에 검은 창이 보임 | RTX 셰이더 준비에 몇 분 걸릴 수 있습니다. 터미널에서 `[Rail] 수동 제어 준비 완료` 또는 `[Rail] 화면 렌더링 완료`를 확인하세요. |
 | 파란 블록을 클릭했는데 Drive가 없음 | `P50`은 메시입니다. **Stage**에서 `/World/Axis/Slide`를 선택하고 **Property** 검색칸에 `Target Position`을 입력하세요. |
 | 숫자를 입력해도 움직이지 않음 | **Play** 상태와 입력 단위를 확인하세요. 60 mm는 `0.06`입니다. `60`을 입력하면 범위를 벗어나 이전 목표를 유지합니다. |
@@ -263,4 +460,22 @@ RTX 4080 SUPER에서 Isaac Sim 4.5.0 Docker 이미지로 창 없이 실행한 �
 
 ## CAD를 다시 변환할 때
 
-일반 실행에는 변환 패키지가 필요 없습니다. 다시 변환할 때만 별도 Python 3.10 환경에서 `cadquery-ocp==7.7.2`, `usd-core==24.11`, `numpy`를 사용합니다. `python tools/build.py`로 `cad.usdc` 및 부품 목록을 생성하고 `python tools/stage.py`로 `rail.usda`를 재생성합니다. `python tools/check.py`로 메시, 참조, 이동 범위와 축을 확인합니다. 재생성은 해당 출력 파일을 덮어씁니다. 새 조립품에서는 부품 순서와 좌표가 바뀔 수 있으므로 `tools/build.py`의 부품 매핑을 확인하세요.
+저장소에 포함된 `cad.usdc`와 `rail.usda`로 실행할 때는 이 과정을 생략하세요. 메시를 다시 생성할 때만 호스트에 별도 Python 3.10 환경을 준비합니다.
+
+```bash
+cd ~/isaac_dt
+sudo apt-get install python3.10-venv libgl1 libx11-6
+python3.10 -m venv .venv
+.venv/bin/python -m pip install --only-binary=:all: 'cadquery-ocp==7.7.2' 'usd-core==24.11' 'numpy<2'
+.venv/bin/python tools/check.py
+```
+
+마지막 명령은 기존 모델의 메시와 관절을 검사합니다. 변환을 다시 하려면 저장소에 포함되지 않은 원본 STEP 두 개를 준비하고 [tools/build.py](tools/build.py)의 `DESK`, `GANTRY` 경로를 맞추세요. 새 조립품에서는 부품 순서와 좌표가 바뀔 수 있으므로 부품 매핑을 확인합니다.
+
+아래 명령은 `cad.usdc`, `parts.json`, `rail.usda`를 덮어씁니다. 편집본이 있다면 먼저 백업하세요.
+
+```bash
+.venv/bin/python tools/build.py
+.venv/bin/python tools/stage.py
+.venv/bin/python tools/check.py
+```
